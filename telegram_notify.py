@@ -4,8 +4,14 @@ from pathlib import Path
 from collections import deque
 CONFIG=Path('/etc/apc-klipper/telegram.json')
 STATUS=Path('/run/apc-klipper/status.json')
-BUTTON='📊 Consultar status'
-KEYBOARD={'keyboard':[[{'text':BUTTON}]],'resize_keyboard':True,'is_persistent':True}
+LANG='en'
+EN={"📊 Consultar status":"📊 Check status","⚪ Estado: OFFLINE":"⚪ State: OFFLINE","Sem telemetria USB recente.":"No recent USB telemetry.","📊 Status do APC Klipper":"📊 APC Klipper status","Estado:":"State:","🔌 Entrada:":"🔌 Input:","⚡ Saída:":"⚡ Output:","💡 Potência:":"💡 Power:","🔋 Bateria:":"🔋 Battery:","Carga:":"Charge:","Utilização:":"Load:","Potência e carga estimadas.":"Estimated power and battery charge.","Bateria: {}% | {} V":"Battery: {}% | {} V","Potência: {} W | Uso: {}%":"Power: {} W | Load: {}%","Telegram: falha ao responder consulta":"Telegram: failed to answer query","Telegram: consulta indisponivel; nova tentativa em 10 s":"Telegram: query unavailable; retrying in 10 s","APC Klipper: teste de notificação OK":"APC Klipper: notification test OK","Mensagem enviada":"Message sent","🔴 Klipper: queda de energia":"🔴 Klipper: power outage","🟢 Klipper: rede elétrica restaurada":"🟢 Klipper: mains power restored","⚠️ Klipper: comunicação com APC perdida":"⚠️ Klipper: APC communication lost","🟢 Klipper: comunicação com APC restaurada":"🟢 Klipper: APC communication restored","⚠️ Klipper: bateria abaixo de ":"⚠️ Klipper: battery below ","Telegram: configuração ou comunicação inválida":"Telegram: invalid configuration or communication"}
+def tr(text):
+    return text if LANG=='pt' else EN.get(text,text)
+def state_label(state):
+    return state if LANG=='pt' else {'REDE':'ONLINE','BATERIA':'ON BATTERY'}.get(state,state)
+def keyboard():
+    return {'keyboard':[[{'text':tr('📊 Consultar status')}]],'resize_keyboard':True,'is_persistent':True}
 def api(cfg,method,data,timeout=6):
     url='https://api.telegram.org/bot'+cfg['token']+'/'+method
     req=urllib.request.Request(url,data=json.dumps(data).encode(),headers={'Content-Type':'application/json'})
@@ -14,7 +20,7 @@ def api(cfg,method,data,timeout=6):
     if not result.get('ok'): raise RuntimeError('Telegram rejected request')
     return result.get('result')
 def send(cfg,msg):
-    return api(cfg,'sendMessage',{'chat_id':cfg['chat_id'],'text':msg,'reply_markup':KEYBOARD})
+    return api(cfg,'sendMessage',{'chat_id':cfg['chat_id'],'text':msg,'reply_markup':keyboard()})
 def read_status():
     try:
         d=json.loads(STATUS.read_text())
@@ -23,7 +29,7 @@ def read_status():
     return {'status':'OFFLINE'}
 def fmt(d,key,precision,unit):
     value=d.get(key)
-    return (f'{value:.{precision}f}'.replace('.',',')+' '+unit) if isinstance(value,(int,float)) else '—'
+    return (f'{value:.{precision}f}'.replace('.',',' if LANG=='pt' else '.')+' '+unit) if isinstance(value,(int,float)) else '—'
 def bar(d,key):
     value=d.get(key)
     if not isinstance(value,(int,float)): return '—'
@@ -32,19 +38,19 @@ def bar(d,key):
 def status_message():
     d=read_status()
     state=d['status']
-    if state=='OFFLINE': return '📊 APC Klipper\n⚪ Estado: OFFLINE\nSem telemetria USB recente.'
+    if state=='OFFLINE': return '📊 APC Klipper\n'+tr('⚪ Estado: OFFLINE')+'\n'+tr('Sem telemetria USB recente.')
     icon='🟢' if state=='REDE' else '🟠'
     return '\n'.join([
-        '📊 Status do APC Klipper', '', f'{icon} Estado: {state}',
+        tr('📊 Status do APC Klipper'), '', f'{icon} '+tr('Estado:')+' '+state_label(state),
         '🔌 Entrada: '+fmt(d,'vin',1,'V'),
         '⚡ Saída: '+fmt(d,'vout',1,'V'),
         '💡 Potência: '+fmt(d,'watts',1,'W'),
         '🔋 Bateria: '+fmt(d,'vbat',2,'V'), '',
         'Carga: '+fmt(d,'charge',0,'%'),bar(d,'charge'),
         'Utilização: '+fmt(d,'load',1,'%'),bar(d,'load'), '',
-        'Potência e carga estimadas.'])
+        tr('Potência e carga estimadas.')])
 def detail(d):
-    return '\nBateria: {}% | {} V\nPotência: {} W | Uso: {}%'.format(d.get('charge','—'),d.get('vbat','—'),d.get('watts','—'),d.get('load','—'))
+    return ('\n'+tr('Bateria: {}% | {} V')+'\n'+tr('Potência: {} W | Uso: {}%')).format(d.get('charge','—'),d.get('vbat','—'),d.get('watts','—'),d.get('load','—'))
 def queries(cfg):
     offset=None
     while True:
@@ -59,37 +65,39 @@ def queries(cfg):
                 # Ignore stale requests after downtime, and never accept commands from another chat.
                 if time.time()-msg.get('date',0)>120: continue
                 command=msg.get('text','').strip()
-                if command==BUTTON or command.split('@',1)[0] in ('/status','/start','/help'):
+                if command in ('📊 Consultar status','📊 Check status') or command.split('@',1)[0] in ('/status','/start','/help'):
                     try: send(cfg,status_message())
-                    except Exception: print('Telegram: falha ao responder consulta',file=sys.stderr,flush=True)
+                    except Exception: print(tr('Telegram: falha ao responder consulta'),file=sys.stderr,flush=True)
         except Exception:
-            print('Telegram: consulta indisponivel; nova tentativa em 10 s',file=sys.stderr,flush=True)
+            print(tr('Telegram: consulta indisponivel; nova tentativa em 10 s'),file=sys.stderr,flush=True)
             time.sleep(10)
 def main():
+    global LANG
     cfg=json.loads(CONFIG.read_text())
+    LANG='pt' if str(cfg.get('language','en')).lower().startswith('pt') else 'en'
     if not cfg.get('enabled'): return
     if '--test' in sys.argv:
-        send(cfg,'APC Klipper: teste de notificação OK'); print('Mensagem enviada'); return
+        send(cfg,tr('APC Klipper: teste de notificação OK')); print(tr('Mensagem enviada')); return
     threading.Thread(target=queries,args=(cfg,),daemon=True).start()
     previous=None; thresholds=set(); pending=deque(maxlen=100); retry_at=0
     while True:
         d=read_status()
         state=d['status']
         if state!=previous:
-            if state=='BATERIA': pending.append('🔴 Klipper: queda de energia'+detail(d))
-            elif state=='REDE' and previous=='BATERIA': pending.append('🟢 Klipper: rede elétrica restaurada'+detail(d))
-            elif state=='OFFLINE' and previous is not None: pending.append('⚠️ Klipper: comunicação com APC perdida')
-            elif previous=='OFFLINE' and state=='REDE': pending.append('🟢 Klipper: comunicação com APC restaurada'+detail(d))
+            if state=='BATERIA': pending.append(tr('🔴 Klipper: queda de energia')+detail(d))
+            elif state=='REDE' and previous=='BATERIA': pending.append(tr('🟢 Klipper: rede elétrica restaurada')+detail(d))
+            elif state=='OFFLINE' and previous is not None: pending.append(tr('⚠️ Klipper: comunicação com APC perdida'))
+            elif previous=='OFFLINE' and state=='REDE': pending.append(tr('🟢 Klipper: comunicação com APC restaurada')+detail(d))
             if state=='REDE': thresholds.clear()
             previous=state
         if state=='BATERIA':
             for limit in (30,15):
                 if d.get('charge',100)<=limit and limit not in thresholds:
-                    pending.append('⚠️ Klipper: bateria abaixo de '+str(limit)+'%'+detail(d)); thresholds.add(limit)
+                    pending.append(tr('⚠️ Klipper: bateria abaixo de ')+str(limit)+'%'+detail(d)); thresholds.add(limit)
         if pending and time.monotonic()>=retry_at:
             try: send(cfg,pending[0]); pending.popleft()
             except Exception: retry_at=time.monotonic()+15
         time.sleep(1)
 if __name__=='__main__':
     try: main()
-    except Exception: print('Telegram: configuração ou comunicação inválida',file=sys.stderr); sys.exit(1)
+    except Exception: print(tr('Telegram: configuração ou comunicação inválida'),file=sys.stderr); sys.exit(1)
