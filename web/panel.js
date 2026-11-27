@@ -18,14 +18,16 @@ style.textContent=`
 .apc-klipper-native-body > :not(#apc-klipper-panel){display:none!important}
 .apc-klipper-native-title > .v-icon{display:none!important}
 .apc-klipper-native-title > .subheading{font-size:0!important}
-.apc-klipper-native-title > .subheading::after{content:"APC 1500VA";font-size:16px}
+.apc-klipper-native-title > .subheading::after{content:var(--apc-ups-title,"APC UPS");font-size:16px}
 .apc-klipper-native-title::before{content:"";display:inline-block;width:24px;height:24px;margin-right:8px;background:currentColor;clip-path:polygon(46% 4%,76% 4%,56% 42%,84% 42%,28% 96%,42% 55%,16% 55%)}
 `;
 document.head.appendChild(style);
 let activeBody=null,activeTitle=null;
+let lastCapacity=null;
+function syncTitle(){if(activeTitle)activeTitle.style.setProperty('--apc-ups-title',JSON.stringify(lastCapacity ? `APC ${lastCapacity}VA` : 'APC UPS'));}
 function clear(){
     if(activeBody)activeBody.classList.remove('apc-klipper-native-body');
-    if(activeTitle)activeTitle.classList.remove('apc-klipper-native-title');
+    if(activeTitle){activeTitle.classList.remove('apc-klipper-native-title');activeTitle.style.removeProperty('--apc-ups-title');}
     host.remove();state.remove();activeBody=null;activeTitle=null;
 }
 function mount(){
@@ -42,7 +44,7 @@ function mount(){
     if(activeBody!==body||activeTitle!==title){clear();activeBody=body;activeTitle=title;}
     if(host.parentElement!==body)body.appendChild(host);
     body.classList.add('apc-klipper-native-body');
-    title.classList.add('apc-klipper-native-title');
+    title.classList.add('apc-klipper-native-title');syncTitle();
     const spacer=header.querySelector('.spacer');
     if(spacer && state.previousElementSibling!==spacer)spacer.after(state);
     else if(!spacer && state.parentElement!==title.parentElement)title.after(state);
@@ -93,6 +95,6 @@ const observer=new MutationObserver(refresh);
 observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['d','disabled','aria-disabled']});
 setInterval(refresh,1000);
 const el=id=>root.getElementById(id);
-function render(d){if(!d||!['REDE','BATERIA'].includes(d.status)||Math.abs(Date.now()/1000-d.timestamp)>10)d={status:'OFFLINE'};lastStatus=d.status;state.textContent=t[d.status];state.style.color=d.status==='REDE'?'#81c784':d.status==='BATERIA'?'#ffb74d':'#aaa';for(const [k,n,u] of [['vin',1,'V'],['vout',1,'V'],['watts',1,'W'],['vbat',2,'V'],['charge',0,'%'],['load',1,'%']])el(k).textContent=typeof d[k]==='number'?d[k].toFixed(n).replace('.',lang==='pt'?',':'.')+' '+u:'—';for(const [i,k] of [['chargebar','charge'],['usagebar','load']])el(i).style.width=Math.max(0,Math.min(100,d[k]||0))+'%';}
+function render(d){if(!d||!['REDE','BATERIA'].includes(d.status)||Math.abs(Date.now()/1000-d.timestamp)>10)d={status:'OFFLINE'};if([1500,2200].includes(d.nominal_va))lastCapacity=d.nominal_va;syncTitle();lastStatus=d.status;state.textContent=t[d.status];state.style.color=d.status==='REDE'?'#81c784':d.status==='BATERIA'?'#ffb74d':'#aaa';for(const [k,n,u] of [['vin',1,'V'],['vout',1,'V'],['watts',1,'W'],['vbat',2,'V'],['charge',0,'%'],['load',1,'%']])el(k).textContent=typeof d[k]==='number'?d[k].toFixed(n).replace('.',lang==='pt'?',':'.')+' '+u:'—';for(const [i,k] of [['chargebar','charge'],['usagebar','load']])el(i).style.width=Math.max(0,Math.min(100,d[k]||0))+'%';}
 async function poll(){const c=new AbortController(),t=setTimeout(()=>c.abort(),3000);try{const r=await fetch('/apc-klipper/status.json',{cache:'no-store',signal:c.signal});if(!r.ok)throw Error();render(await r.json());}catch{render(null);}finally{clearTimeout(t);setTimeout(poll,1000);}}poll();
 })();
