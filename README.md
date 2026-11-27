@@ -4,8 +4,6 @@
 
 USB UPS monitoring for Klipper printers using Mainsail, with optional Telegram alerts and live status queries.
 
-**Experimental community edition.** The original implementation was tested with the APC BZ1500PBI-BR (USB 051d:c812, protocol model 190) on an MKS Pi running Debian-based Linux. This community adaptation has not yet been tested end-to-end on a separate installation. Other models and Fluidd are not verified.
-
 ## Screenshots
 
 The screenshots retain the original Brazilian Portuguese interface. The actual APC panel follows Mainsail's language (English or Brazilian Portuguese); unsupported languages fall back to English. Telegram uses the language selected during setup.
@@ -166,8 +164,6 @@ Independent community project; not affiliated with APC, Klipper, Mainsail or NUT
 # APC_Klipper — Português (Brasil)
 
 Monitoramento de nobreak via USB para impressoras Klipper que utilizam Mainsail, com alertas opcionais e consultas de status em tempo real pelo Telegram.
-
-**Edição comunitária experimental.** A implementação original foi testada com o APC BZ1500PBI-BR (USB 051d:c812, modelo de protocolo 190) em um MKS Pi com Linux baseado em Debian. Esta adaptação comunitária ainda não foi testada de ponta a ponta em uma instalação independente. Outros modelos e o Fluidd não foram validados.
 
 ## Capturas de tela
 
