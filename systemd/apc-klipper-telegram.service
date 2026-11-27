@@ -1,0 +1,17 @@
+[Unit]
+Description=APC Klipper Telegram alerts
+After=network-online.target apc-klipper.service
+Wants=network-online.target
+ConditionPathExists=/etc/apc-klipper/telegram.json
+[Service]
+User=apc-klipper
+ExecStart=/usr/bin/python3 /opt/apc-klipper/telegram_notify.py
+Restart=on-failure
+RestartSec=15
+Nice=15
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target
