@@ -1,5 +1,7 @@
 # APC_Klipper
 
+[English](#apc_klipper) | [Português (Brasil)](#apc_klipper--português-brasil)
+
 USB UPS monitoring for Klipper printers using Mainsail, with optional Telegram alerts and live status queries.
 
 **Experimental community edition.** The original implementation was tested with the APC BZ1500PBI-BR (USB 051d:c812, protocol model 190) on an MKS Pi running Debian-based Linux. This community adaptation has not yet been tested end-to-end on a separate installation. Other models and Fluidd are not verified.
@@ -116,3 +118,128 @@ Telemetry is not a calibrated power meter or battery management system. Battery 
 GPL-2.0-or-later; see LICENSE. APC protocol formulas adapted from [Network UPS Tools microsol-apc.h](https://github.com/networkupstools/nut/blob/master/drivers/microsol-apc.h), Copyright (C) 2004 Silvino B. Magalhaes, 2019 Roberto Panerai Velloso, 2021 Ygor A. S. Regados.
 
 Independent community project; not affiliated with APC, Klipper, Mainsail or NUT. Contributions and compatibility reports welcome. Never include credentials or private configuration in issues.
+
+---
+
+# APC_Klipper — Português (Brasil)
+
+Monitoramento de nobreak via USB para impressoras Klipper que utilizam Mainsail, com alertas opcionais e consultas de status em tempo real pelo Telegram.
+
+**Edição comunitária experimental.** A implementação original foi testada com o APC BZ1500PBI-BR (USB 051d:c812, modelo de protocolo 190) em um MKS Pi com Linux baseado em Debian. Esta adaptação comunitária ainda não foi testada de ponta a ponta em uma instalação independente. Outros modelos e o Fluidd não foram validados.
+
+## Funcionalidades
+
+- Telemetria USB do nobreak somente para leitura: estado rede/bateria, tensão de entrada e saída, potência ativa estimada, tensão da bateria, carga estimada da bateria e utilização em potência aparente (VA / 1500 VA).
+- Painel reposicionável no dashboard do Mainsail, com controles nativos de layout e recolhimento.
+- Notificações opcionais pelo Telegram: queda e retorno da energia, perda e retorno da comunicação USB e limites estimados de bateria (30% e 15%).
+- Comando /status e botão permanente de consulta pelo Telegram.
+- Sem desligamento automático, sem comandos de controle de energia enviados ao nobreak e sem modificar os arquivos originais da interface do Mainsail.
+
+## Instalação
+
+Pré-requisitos: Debian/Ubuntu/Armbian, systemd, Nginx com http_sub_module, Python 3, Git, sudo e uma instalação existente do Mainsail/Klipper/Moonraker. Instale com a impressora ociosa. Encerre manualmente outros monitores seriais do nobreak. Não instale junto com o APC_Voron.
+
+```bash
+git clone https://github.com/RonaldoRisso/APC_Klipper.git
+cd APC_Klipper
+bash install.sh
+```
+
+Arquivo de configuração padrão do site Nginx: /etc/nginx/sites-available/mainsail. Para uma instalação não padronizada, utilize MAINSAIL_NGINX_SITE=/caminho/absoluto bash install.sh e a mesma variável de ambiente nas futuras atualizações e remoções. Apenas um bloco server é suportado.
+
+## Configuração no primeiro uso (obrigatória para o painel)
+
+Adicione esta macro de referência, que não realiza nenhuma ação efetiva, ao printer.cfg. Reinicie o Klipper com a impressora ociosa:
+
+```ini
+[gcode_macro APC_KLIPPER]
+description: Visual anchor for APC UPS panel
+gcode:
+    G4 P0
+```
+
+1. Nas configurações da interface do Mainsail, crie um grupo de macros chamado exatamente **APC_UPS**.
+2. Adicione somente a macro APC_KLIPPER a esse grupo.
+3. Habilite sua exibição nos estados de espera, impressão e pausa.
+4. Habilite o grupo no layout do dashboard para cada tamanho de tela desejado.
+5. Atualize o navegador (Ctrl+F5).
+
+A telemetria será inserida dentro do quadro nativo desse grupo. Arraste o grupo nas configurações de layout para movimentar o painel do nobreak. Se o grupo estiver oculto, o painel também ficará oculto; o monitoramento e o Telegram continuarão funcionando.
+
+## Configuração do Telegram no primeiro uso (opcional)
+
+Cada instalação utiliza seu próprio token de bot do Telegram e Chat ID numérico. Nenhuma credencial pessoal é fornecida pelo projeto.
+
+1. Crie seu próprio bot utilizando @BotFather e o comando /newbot.
+2. Abra uma conversa com seu bot e envie /start.
+3. Obtenha seu próprio Chat ID numérico (por exemplo, através do @userinfobot).
+4. Quando o instalador perguntar se deseja configurar o Telegram, responda s ou y e informe seu token e Chat ID. Os caracteres do token ficam ocultos durante a digitação.
+
+Também é possível configurar posteriormente:
+
+```bash
+cd ~/APC_Klipper
+bash configure-telegram.sh
+```
+
+As credenciais são armazenadas localmente em /etc/apc-klipper/telegram.json, com permissões restritas. Não são incluídas no Git. Não publique seu token. Envie /status ou pressione o botão permanente Consultar status. As respostas são restritas ao chat configurado. Não é necessário redirecionar portas de entrada no roteador. A perda de internet pode atrasar ou impedir notificações; a fila é limitada e mantida na memória RAM.
+
+## Atalho PW OFF opcional (avançado)
+
+Desabilitado por padrão. Utilize este recurso somente se sua impressora já possuir um controle de saída nativo do Mainsail chamado exatamente PW OFF, corretamente configurado e testado. O projeto não cria nem configura pinos GPIO. Esse controle manual pode cortar imediatamente a alimentação da impressora; não é um comando de desligamento do nobreak.
+
+Mantenha o painel Diversos habilitado. Para ativar o recurso no navegador atual, abra as ferramentas de desenvolvedor (F12), selecione Console e execute:
+
+```javascript
+localStorage.setItem('apc-klipper.enable-power','true'); location.reload()
+```
+
+Para desabilitar:
+
+```javascript
+localStorage.removeItem('apc-klipper.enable-power'); location.reload()
+```
+
+O atalho fica oculto quando o controle original está ausente ou indisponível. É necessária confirmação antes de encaminhar um clique. Não teste durante uma impressão ou com os aquecedores ativos.
+
+## Atualização, diagnóstico e remoção
+
+Atualizar:
+
+```bash
+cd ~/APC_Klipper
+bash update.sh
+```
+
+Diagnóstico:
+
+```bash
+systemctl status apc-klipper apc-klipper-telegram --no-pager
+cat /run/apc-klipper/status.json
+sudo journalctl -u apc-klipper -n 50 --no-pager
+```
+
+Testar Telegram:
+
+```bash
+sudo -u apc-klipper /usr/bin/python3 /opt/apc-klipper/telegram_notify.py --test
+```
+
+Desinstalar:
+
+```bash
+cd ~/APC_Klipper
+bash uninstall.sh
+```
+
+Remova manualmente o grupo de macros APC_UPS e a macro APC_KLIPPER se não forem mais necessários. As credenciais do Telegram permanecem localmente; opcionalmente, remova /etc/apc-klipper após a desinstalação. Atualize o Mainsail.
+
+## Limitações e segurança
+
+A telemetria não substitui um medidor de potência calibrado nem um sistema de gerenciamento de baterias. A porcentagem da bateria é estimada a partir da tensão e pode variar abruptamente sob carga ou durante o carregamento. Não utilize essa estimativa para decisões críticas de segurança ou desligamento automático. A perda da comunicação USB é indicada como OFFLINE. O painel utiliza integração com o DOM em vez de uma API oficial de plugins; alterações futuras no Mainsail podem exigir ajustes.
+
+## Licença e créditos
+
+GPL-2.0-or-later; consulte LICENSE. Fórmulas do protocolo APC adaptadas do [Network UPS Tools microsol-apc.h](https://github.com/networkupstools/nut/blob/master/drivers/microsol-apc.h), Copyright (C) 2004 Silvino B. Magalhaes, 2019 Roberto Panerai Velloso, 2021 Ygor A. S. Regados.
+
+Projeto comunitário independente, sem vínculo oficial com APC, Klipper, Mainsail ou NUT. Contribuições e relatos de compatibilidade são bem-vindos. Nunca inclua credenciais ou configurações privadas nas issues.
