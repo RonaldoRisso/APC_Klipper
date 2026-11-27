@@ -145,7 +145,31 @@ Remove the APC_UPS macro group and APC_KLIPPER macro manually if no longer neede
 
 ## Compatibility and future expansion
 
-Currently validated hardware: APC BZ1500PBI-BR, USB serial interface (051d:c812), protocol model 190. Additional UPS models may be supported in future releases after their communication protocols and telemetry have been validated. Community reports are welcome.
+### UPS compatibility matrix
+
+| APC model | Rated capacity | Protocol ID | APC_Klipper status |
+|---|---:|---|---|
+| BZ1500PBI-BR | 1500 VA | 190 (0xBE) | Validated |
+| BZ1500-BR | 1500 VA | To confirm on hardware | Priority candidate — NUT reference |
+| BZ1500BI-BR | 1500 VA | To confirm | Candidate — ApcCtrl reference |
+| BZ2200I-BR | 2200 VA | 183 (0xB7), reference | Priority candidate — not implemented |
+| BZ2200BI-BR | 2200 VA | 191 (0xBF), reference | Priority candidate — not implemented |
+| BZ1200BI-BR | 1200 VA | To confirm | Candidate — USB models |
+| BZ1200-BR | 1200 VA | To confirm | Candidate — USB models |
+
+Only the BZ1500PBI-BR has been validated with APC_Klipper (USB serial 051d:c812). Candidates are not currently supported or guaranteed to work. A matching USB identifier alone does not establish telemetry compatibility.
+
+### Roadmap
+
+- Prioritize the two 2200 VA models using model-specific decoding formulas from NUT.
+- Detect the protocol model automatically and apply its own voltage, current, power and battery conversion coefficients.
+- Use the detected rated capacity for load calculations and the dashboard title.
+- Investigate other APC Back-UPS BX/ES/RS and Smart-UPS models through NUT's usbhid-ups or apcsmart drivers, and Microsol Solis through the solis driver. These may require a separate backend.
+- Validate telemetry against real hardware before marking a model as supported.
+
+References: [NUT microsol-apc documentation](https://networkupstools.org/docs/man/microsol-apc.html), [NUT protocol source](https://github.com/networkupstools/nut/blob/master/drivers/microsol-apc.h), [ApcCtrl](https://sourceforge.net/projects/apcctrl/).
+
+Community testing is welcome. Please open a GitHub issue with the exact UPS model, rated VA, USB VID/PID (from `lsusb`), operating system and relevant monitor logs. Remove credentials and serial numbers before posting. Do not run two serial monitors simultaneously.
 
 ## Limitations and safety
 
@@ -310,7 +334,31 @@ Remova manualmente o grupo de macros APC_UPS e a macro APC_KLIPPER se não forem
 
 ## Compatibilidade e expansão futura
 
-Hardware validado atualmente: APC BZ1500PBI-BR, interface serial USB (051d:c812), modelo de protocolo 190. Outros modelos de nobreak poderão ser adicionados em versões futuras após a validação de seus protocolos de comunicação e telemetria. Relatos da comunidade são bem-vindos.
+### Matriz de compatibilidade de nobreaks
+
+| Modelo APC | Potência nominal | ID do protocolo | Situação no APC_Klipper |
+|---|---:|---|---|
+| BZ1500PBI-BR | 1500 VA | 190 (0xBE) | Validado |
+| BZ1500-BR | 1500 VA | A confirmar no hardware | Candidato prioritário — referência NUT |
+| BZ1500BI-BR | 1500 VA | A confirmar | Candidato — referência ApcCtrl |
+| BZ2200I-BR | 2200 VA | 183 (0xB7), referência | Candidato prioritário — não implementado |
+| BZ2200BI-BR | 2200 VA | 191 (0xBF), referência | Candidato prioritário — não implementado |
+| BZ1200BI-BR | 1200 VA | A confirmar | Candidato — modelos com USB |
+| BZ1200-BR | 1200 VA | A confirmar | Candidato — modelos com USB |
+
+Somente o BZ1500PBI-BR foi validado com o APC_Klipper (serial USB 051d:c812). Os candidatos ainda não são suportados nem têm funcionamento garantido. O mesmo identificador USB não garante compatibilidade da telemetria.
+
+### Plano de expansão
+
+- Priorizar os dois modelos de 2200 VA utilizando as fórmulas de decodificação específicas de cada modelo disponíveis no NUT.
+- Detectar automaticamente o modelo do protocolo e aplicar seus coeficientes de conversão de tensão, corrente, potência e bateria.
+- Utilizar a potência nominal detectada para calcular a utilização e atualizar o título do painel.
+- Investigar outras linhas APC Back-UPS BX/ES/RS e Smart-UPS por meio dos drivers usbhid-ups ou apcsmart do NUT, além da linha Microsol Solis pelo driver solis. Esses equipamentos podem exigir um backend separado.
+- Validar a telemetria em hardware real antes de classificar um modelo como suportado.
+
+Referências: [Documentação do NUT microsol-apc](https://networkupstools.org/docs/man/microsol-apc.html), [Código-fonte do protocolo no NUT](https://github.com/networkupstools/nut/blob/master/drivers/microsol-apc.h), [ApcCtrl](https://sourceforge.net/projects/apcctrl/).
+
+Testes da comunidade são bem-vindos. Abra uma issue no GitHub com o modelo exato do nobreak, potência nominal em VA, VID/PID USB (obtido com `lsusb`), sistema operacional e logs relevantes do monitor. Remova credenciais e números de série antes de publicar. Não execute dois monitores seriais simultaneamente.
 
 ## Limitações e segurança
 
