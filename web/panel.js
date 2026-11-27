@@ -32,7 +32,7 @@ function mount(){
     const status=document.querySelector('.v-card.status-panel');
     const target=status && Array.from(document.querySelectorAll('.v-card.panel')).find(card=>{
         const title=card.querySelector('.panel-toolbar .subheading')?.textContent?.trim()||'';
-        return title.toLowerCase()==='apc_ups';
+        return title.toLowerCase()==='nobreak_apc';
     });
     const header=target?.querySelector('.panel-toolbar');
     const title=header?.querySelector('.v-toolbar__title');
