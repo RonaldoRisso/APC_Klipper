@@ -1,7 +1,7 @@
 import sys, unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from monitor import decode, valid_frame, PROFILES
+from monitor import decode, valid_frame, PROFILES, decode_nut, nut_values, nut_target
 class TestMonitor(unittest.TestCase):
     def test_captured_online_frame(self):
         p=bytes.fromhex('be 7a 41 b0 00 01 cc 5b 00 05 1a 11 01 00 00 00 01 00 1b bc 09 60 60 23 fe')
@@ -54,5 +54,21 @@ class TestMonitor(unittest.TestCase):
         p[2]^=1
         self.assertFalse(valid_frame(p))
         self.assertFalse(valid_frame(b''))
+
+class TestNUT(unittest.TestCase):
+    def test_online(self):
+        d=decode_nut(nut_values('ups.status: OL CHRG\nups.mfr: Eaton\nups.power.nominal: 1000\nups.power: 250\nups.realpower: 150\nbattery.charge: 97\n'))
+        self.assertEqual((d['status'],d['manufacturer'],d['nominal_va'],d['load'],d['watts'],d['charge']),('REDE','Eaton',1000,25,150,97))
+    def test_missing(self):
+        d=decode_nut({'ups.status':'OB LB','ups.load':'12','battery.charge':'nan'})
+        self.assertEqual(d['status'],'BATERIA')
+        self.assertIsNone(d['charge'])
+        self.assertIsNone(d['watts'])
+        self.assertEqual(d['load'],12)
+    def test_offline(self):
+        self.assertEqual(decode_nut({'ups.status':'OFF'}),{'status':'OFFLINE'})
+    def test_target(self):
+        self.assertEqual(nut_target({'ups':'ups@localhost'}),'ups@localhost')
+        with self.assertRaises(RuntimeError): nut_target({'ups':'-l'})
 
 if __name__=='__main__': unittest.main()
