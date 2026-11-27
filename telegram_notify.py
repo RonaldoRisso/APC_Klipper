@@ -50,7 +50,7 @@ def status_message():
         tr('Utilização:')+' '+fmt(d,'load',1,'%'),bar(d,'load'), '',
         tr('Potência e carga estimadas.')])
 def detail(d):
-    return ('\n'+tr('Bateria: {}% | {} V')+'\n'+tr('Potência: {} W | Uso: {}%')).format(d.get('charge','—'),d.get('vbat','—'),d.get('watts','—'),d.get('load','—'))
+    return ('\n'+tr('Bateria: {}% | {} V')+'\n'+tr('Potência: {} W | Uso: {}%')).format(*(d.get(k) if d.get(k) is not None else '—' for k in ('charge','vbat','watts','load')))
 def queries(cfg):
     offset=None
     while True:
@@ -92,7 +92,7 @@ def main():
             previous=state
         if state=='BATERIA':
             for limit in (30,15):
-                if d.get('charge',100)<=limit and limit not in thresholds:
+                if isinstance(d.get('charge'),(int,float)) and d['charge']<=limit and limit not in thresholds:
                     pending.append(tr('⚠️ Klipper: bateria abaixo de ')+str(limit)+'%'+detail(d)); thresholds.add(limit)
         if pending and time.monotonic()>=retry_at:
             try: send(cfg,pending[0]); pending.popleft()
