@@ -43,21 +43,21 @@ Default Nginx site: /etc/nginx/sites-available/mainsail. For a nonstandard deplo
 Add this harmless placeholder to printer.cfg, then restart Klipper while idle:
 
 ```ini
-[gcode_macro APC_KLIPPER]
-description: Visual anchor for APC UPS panel
+[gcode_macro APC_VORON]
+description: Ancora visual do painel APC
 gcode:
     G4 P0
 ```
 
-1. In Mainsail interface settings, create a macro group named exactly **APC_UPS**.
-2. Add only the macro APC_KLIPPER to that group.
+1. In Mainsail interface settings, create a macro group named exactly **Nobreak_APC**.
+2. Add only the macro APC_VORON to that group.
 3. Enable it in standby, printing and paused states.
 4. Enable the group in the dashboard layout for each desired screen size.
 5. Refresh the browser (Ctrl+F5).
 
 ![Macro group configuration example](macro-group.png)
 
-*Use the group name **APC_UPS** and macro **APC_KLIPPER** when configuring the project.*
+*Use the group name **Nobreak_APC** and macro **APC_VORON** when configuring the project.*
 
 The APC panel detects Mainsail's configured language when available. To override it in the current browser, enter `localStorage.setItem('apc-klipper.language','en'); location.reload()` in the browser console (use `pt` for Portuguese). Remove the key to restore automatic detection.
 
@@ -141,7 +141,7 @@ cd ~/APC_Klipper
 bash uninstall.sh
 ```
 
-Remove the APC_UPS macro group and APC_KLIPPER macro manually if no longer needed. Telegram credentials remain locally; optionally remove /etc/apc-klipper after uninstalling. Refresh Mainsail.
+Remove the Nobreak_APC macro group and APC_VORON macro manually if no longer needed. Telegram credentials remain locally; optionally remove /etc/apc-klipper after uninstalling. Refresh Mainsail.
 
 ## Compatibility and future expansion
 
@@ -204,21 +204,21 @@ Arquivo de configuração padrão do site Nginx: /etc/nginx/sites-available/main
 Adicione esta macro de referência, que não realiza nenhuma ação efetiva, ao printer.cfg. Reinicie o Klipper com a impressora ociosa:
 
 ```ini
-[gcode_macro APC_KLIPPER]
+[gcode_macro APC_VORON]
 description: Visual anchor for APC UPS panel
 gcode:
     G4 P0
 ```
 
-1. Nas configurações da interface do Mainsail, crie um grupo de macros chamado exatamente **APC_UPS**.
-2. Adicione somente a macro APC_KLIPPER a esse grupo.
+1. Nas configurações da interface do Mainsail, crie um grupo de macros chamado exatamente **Nobreak_APC**.
+2. Adicione somente a macro APC_VORON a esse grupo.
 3. Habilite sua exibição nos estados de espera, impressão e pausa.
 4. Habilite o grupo no layout do dashboard para cada tamanho de tela desejado.
 5. Atualize o navegador (Ctrl+F5).
 
 ![Exemplo de configuração do grupo de macros](macro-group.png)
 
-*Ao configurar o projeto, utilize o grupo **APC_UPS** e a macro **APC_KLIPPER**.*
+*Ao configurar o projeto, utilize o grupo **Nobreak_APC** e a macro **APC_VORON**.*
 
 O painel APC detecta o idioma configurado no Mainsail quando disponível. Para forçar um idioma no navegador atual, execute `localStorage.setItem('apc-klipper.language','pt'); location.reload()` no console (use `en` para inglês). Remova a chave para restaurar a detecção automática.
 
@@ -306,7 +306,7 @@ cd ~/APC_Klipper
 bash uninstall.sh
 ```
 
-Remova manualmente o grupo de macros APC_UPS e a macro APC_KLIPPER se não forem mais necessários. As credenciais do Telegram permanecem localmente; opcionalmente, remova /etc/apc-klipper após a desinstalação. Atualize o Mainsail.
+Remova manualmente o grupo de macros Nobreak_APC e a macro APC_VORON se não forem mais necessários. As credenciais do Telegram permanecem localmente; opcionalmente, remova /etc/apc-klipper após a desinstalação. Atualize o Mainsail.
 
 ## Compatibilidade e expansão futura
 
