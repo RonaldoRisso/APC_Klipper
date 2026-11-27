@@ -18,6 +18,10 @@ The screenshots retain the original Brazilian Portuguese interface. The actual A
 
 *Detailed panel with the optional PW OFF shortcut enabled.*
 
+![APC panel in Brazilian Portuguese and English](panel-pt-en.png)
+
+*Illustrative comparison of the two supported interface languages.*
+
 ## Features
 
 - Read-only USB UPS telemetry: mains/battery status, input and output voltage, estimated active power, battery voltage, estimated battery charge, and apparent load (VA / 1500 VA).
@@ -129,6 +133,10 @@ bash uninstall.sh
 
 Remove the APC_UPS macro group and APC_KLIPPER macro manually if no longer needed. Telegram credentials remain locally; optionally remove /etc/apc-klipper after uninstalling. Refresh Mainsail.
 
+## Compatibility and future expansion
+
+Currently validated hardware: APC BZ1500PBI-BR, USB serial interface (051d:c812), protocol model 190. Additional UPS models may be supported in future releases after their communication protocols and telemetry have been validated. Community reports are welcome.
+
 ## Limitations and safety
 
 Telemetry is not a calibrated power meter or battery management system. Battery percentage is voltage-derived and can vary abruptly under load or charging. Do not rely on it for safety-critical or automated shutdown decisions. USB loss reports OFFLINE. The dashboard uses DOM integration rather than an official plugin API; future Mainsail changes may require adjustments.
@@ -160,6 +168,10 @@ As imagens foram mantidas no português brasileiro original. O painel APC acompa
 ![Detalhe do painel APC](apc-panel.png)
 
 *Painel com o atalho opcional PW OFF habilitado.*
+
+![Painel APC em português brasileiro e inglês](panel-pt-en.png)
+
+*Comparação ilustrativa dos dois idiomas suportados pela interface.*
 
 ## Funcionalidades
 
@@ -275,6 +287,10 @@ bash uninstall.sh
 ```
 
 Remova manualmente o grupo de macros APC_UPS e a macro APC_KLIPPER se não forem mais necessários. As credenciais do Telegram permanecem localmente; opcionalmente, remova /etc/apc-klipper após a desinstalação. Atualize o Mainsail.
+
+## Compatibilidade e expansão futura
+
+Hardware validado atualmente: APC BZ1500PBI-BR, interface serial USB (051d:c812), modelo de protocolo 190. Outros modelos de nobreak poderão ser adicionados em versões futuras após a validação de seus protocolos de comunicação e telemetria. Relatos da comunidade são bem-vindos.
 
 ## Limitações e segurança
 
