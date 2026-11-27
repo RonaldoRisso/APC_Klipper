@@ -87,6 +87,22 @@ Credentials are stored locally at /etc/apc-klipper/telegram.json with restricted
 
 Disabled by default. Only use this feature if your printer already has a correctly configured and tested native Mainsail output control labeled exactly PW OFF. The project does not create or configure GPIO pins. This manual control may immediately cut printer power; it is not a UPS shutdown command.
 
+### Example hardware configuration: MKS-PWC
+
+The PW OFF shortcut requires a physical power-management or shutdown module connected to the appropriate control pin of the printer controller. The hardware used in the example installation is an **MKS-PWC**.
+
+Example Klipper configuration in `printer.cfg` for the original installation:
+
+```ini
+[output_pin PW_OFF]
+# Output used to switch off the power supply
+pin: PA13
+value: 1
+shutdown_value: 0
+```
+
+This is an `output_pin` configuration, not a G-code macro. PA13 is specific to the example controller and wiring; it is not a universal pin assignment. Verify the controller and MKS-PWC documentation, pin availability, electrical compatibility, wiring and active polarity before using this example. The initial value is 1 and the Klipper shutdown value is 0; ensure these states are appropriate for your hardware. Never connect mains voltage directly to a GPIO. Install and test the power module with the printer idle, following the manufacturer's safety instructions. The APC_Klipper shortcut only operates the existing Mainsail control; the UPS itself is not switched off by this feature.
+
 Keep the Miscellaneous panel enabled. To opt in on the current browser, open developer tools (F12), select Console and enter:
 
 ```javascript
@@ -233,6 +249,22 @@ As credenciais são armazenadas localmente em /etc/apc-klipper/telegram.json, co
 ## Atalho PW OFF opcional (avançado)
 
 Desabilitado por padrão. Utilize este recurso somente se sua impressora já possuir um controle de saída nativo do Mainsail chamado exatamente PW OFF, corretamente configurado e testado. O projeto não cria nem configura pinos GPIO. Esse controle manual pode cortar imediatamente a alimentação da impressora; não é um comando de desligamento do nobreak.
+
+### Exemplo de configuração de hardware: MKS-PWC
+
+O atalho PW OFF exige uma placa física de gerenciamento de energia ou desligamento conectada ao pino de controle correto da placa da impressora. O hardware utilizado na instalação de exemplo é uma **MKS-PWC**.
+
+Exemplo de configuração do Klipper no `printer.cfg`, utilizado na instalação original:
+
+```ini
+[output_pin PW_OFF]
+##Define a saida para desligar a fonte
+pin: PA13
+value: 1
+shutdown_value: 0
+```
+
+Esta é uma configuração `output_pin`, não uma macro G-code. O PA13 é específico da placa controladora e da ligação do exemplo, não sendo uma atribuição universal. Confira a documentação da controladora e da MKS-PWC, a disponibilidade do pino, a compatibilidade elétrica, a ligação e a polaridade de acionamento antes de utilizar este exemplo. O valor inicial é 1 e o valor em caso de shutdown do Klipper é 0; confirme que esses estados são adequados ao seu hardware. Nunca conecte a tensão da rede elétrica diretamente a um GPIO. Instale e teste o módulo com a impressora ociosa, seguindo as instruções de segurança do fabricante. O atalho do APC_Klipper apenas aciona o controle existente no Mainsail; ele não desliga o próprio nobreak.
 
 Mantenha o painel Diversos habilitado. Para ativar o recurso no navegador atual, abra as ferramentas de desenvolvedor (F12), selecione Console e execute:
 
