@@ -1,6 +1,6 @@
 # APC_Klipper
 
-[English](#apc_klipper) | [Português (Brasil)](#apc_klipper--português-brasil)
+**[🇧🇷 Leia em Português (Brasil) — clique aqui](#pt-br)**
 
 USB UPS monitoring for Klipper printers using Mainsail, with optional Telegram alerts and live status queries.
 
@@ -120,6 +120,8 @@ GPL-2.0-or-later; see LICENSE. APC protocol formulas adapted from [Network UPS T
 Independent community project; not affiliated with APC, Klipper, Mainsail or NUT. Contributions and compatibility reports welcome. Never include credentials or private configuration in issues.
 
 ---
+
+<a name="pt-br"></a>
 
 # APC_Klipper — Português (Brasil)
 
