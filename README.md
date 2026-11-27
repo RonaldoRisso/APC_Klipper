@@ -10,7 +10,7 @@ USB UPS monitoring for Klipper printers using Mainsail, with optional Telegram a
 
 ![Mainsail dashboard with APC UPS telemetry](dashboard.png)
 
-*Original APC_Voron installation, showing the dashboard integration used as the basis for APC_Klipper.*
+*Mainsail dashboard with the APC panel and optional PW OFF shortcut enabled.*
 
 ![APC telemetry panel](apc-panel.png)
 
@@ -55,7 +55,7 @@ gcode:
 
 ![Macro group configuration example](macro-group.png)
 
-*Screenshot from the original private edition: use **APC_UPS** and **APC_KLIPPER** instead of the names shown.*
+*Use the group name **APC_UPS** and macro **APC_KLIPPER** when configuring the project.*
 
 The telemetry is embedded inside this group's native card. Drag the group in the layout settings to move the UPS panel. If the group is hidden, the panel is hidden too; monitoring and Telegram continue.
 
@@ -147,7 +147,7 @@ Monitoramento de nobreak via USB para impressoras Klipper que utilizam Mainsail,
 
 ![Dashboard do Mainsail com telemetria APC](dashboard.png)
 
-*Instalação original do APC_Voron, base da integração do APC_Klipper.*
+*Dashboard do Mainsail com o painel APC e o atalho opcional PW OFF habilitado.*
 
 ![Detalhe do painel APC](apc-panel.png)
 
@@ -192,7 +192,7 @@ gcode:
 
 ![Exemplo de configuração do grupo de macros](macro-group.png)
 
-*Captura da edição privada original: na edição comunitária, utilize **APC_UPS** e **APC_KLIPPER** no lugar dos nomes mostrados.*
+*Ao configurar o projeto, utilize o grupo **APC_UPS** e a macro **APC_KLIPPER**.*
 
 A telemetria será inserida dentro do quadro nativo desse grupo. Arraste o grupo nas configurações de layout para movimentar o painel do nobreak. Se o grupo estiver oculto, o painel também ficará oculto; o monitoramento e o Telegram continuarão funcionando.
 
