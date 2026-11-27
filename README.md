@@ -6,6 +6,16 @@ USB UPS monitoring for Klipper printers using Mainsail, with optional Telegram a
 
 **Experimental community edition.** The original implementation was tested with the APC BZ1500PBI-BR (USB 051d:c812, protocol model 190) on an MKS Pi running Debian-based Linux. This community adaptation has not yet been tested end-to-end on a separate installation. Other models and Fluidd are not verified.
 
+## Screenshots
+
+![Mainsail dashboard with APC UPS telemetry](dashboard.png)
+
+*Original APC_Voron installation, showing the dashboard integration used as the basis for APC_Klipper.*
+
+![APC telemetry panel](apc-panel.png)
+
+*Detailed panel with the optional PW OFF shortcut enabled.*
+
 ## Features
 
 - Read-only USB UPS telemetry: mains/battery status, input and output voltage, estimated active power, battery voltage, estimated battery charge, and apparent load (VA / 1500 VA).
@@ -42,6 +52,10 @@ gcode:
 3. Enable it in standby, printing and paused states.
 4. Enable the group in the dashboard layout for each desired screen size.
 5. Refresh the browser (Ctrl+F5).
+
+![Macro group configuration example](macro-group.png)
+
+*Screenshot from the original private edition: use **APC_UPS** and **APC_KLIPPER** instead of the names shown.*
 
 The telemetry is embedded inside this group's native card. Drag the group in the layout settings to move the UPS panel. If the group is hidden, the panel is hidden too; monitoring and Telegram continue.
 
@@ -129,6 +143,16 @@ Monitoramento de nobreak via USB para impressoras Klipper que utilizam Mainsail,
 
 **Edição comunitária experimental.** A implementação original foi testada com o APC BZ1500PBI-BR (USB 051d:c812, modelo de protocolo 190) em um MKS Pi com Linux baseado em Debian. Esta adaptação comunitária ainda não foi testada de ponta a ponta em uma instalação independente. Outros modelos e o Fluidd não foram validados.
 
+## Capturas de tela
+
+![Dashboard do Mainsail com telemetria APC](dashboard.png)
+
+*Instalação original do APC_Voron, base da integração do APC_Klipper.*
+
+![Detalhe do painel APC](apc-panel.png)
+
+*Painel com o atalho opcional PW OFF habilitado.*
+
 ## Funcionalidades
 
 - Telemetria USB do nobreak somente para leitura: estado rede/bateria, tensão de entrada e saída, potência ativa estimada, tensão da bateria, carga estimada da bateria e utilização em potência aparente (VA / 1500 VA).
@@ -165,6 +189,10 @@ gcode:
 3. Habilite sua exibição nos estados de espera, impressão e pausa.
 4. Habilite o grupo no layout do dashboard para cada tamanho de tela desejado.
 5. Atualize o navegador (Ctrl+F5).
+
+![Exemplo de configuração do grupo de macros](macro-group.png)
+
+*Captura da edição privada original: na edição comunitária, utilize **APC_UPS** e **APC_KLIPPER** no lugar dos nomes mostrados.*
 
 A telemetria será inserida dentro do quadro nativo desse grupo. Arraste o grupo nas configurações de layout para movimentar o painel do nobreak. Se o grupo estiver oculto, o painel também ficará oculto; o monitoramento e o Telegram continuarão funcionando.
 
