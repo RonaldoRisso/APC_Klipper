@@ -4,6 +4,49 @@
 
 USB UPS monitoring for Klipper printers using Mainsail, with optional Telegram alerts and live status queries.
 
+## UPS compatibility
+
+### UPS compatibility matrix
+
+| APC model | Rated capacity | Protocol ID | APC_Klipper status |
+|---|---:|---|---|
+| BZ1500PBI-BR | 1500 VA | 190 (0xBE) | Validated |
+| BZ1500-BR | 1500 VA | To confirm on hardware | Priority candidate — NUT reference |
+| BZ1500BI-BR | 1500 VA | To confirm | Candidate — ApcCtrl reference |
+| BZ2200I-BR | 2200 VA | 183 (0xB7), reference | Decoder implemented — hardware validation pending |
+| BZ2200BI-BR | 2200 VA | 191 (0xBF), reference | Decoder implemented — hardware validation pending |
+| BZ1200BI-BR | 1200 VA | To confirm | Candidate — USB models |
+| BZ1200-BR | 1200 VA | To confirm | Candidate — USB models |
+
+Only the BZ1500PBI-BR has been validated with APC_Klipper (USB serial 051d:c812). The 183 and 191 decoders are implemented from NUT reference coefficients, but have not been validated on physical hardware. Other candidates are not implemented. A matching USB identifier alone does not establish telemetry compatibility.
+
+The monitor automatically recognizes protocol IDs 183, 190 and 191 on USB serial 051d:c812. Each profile uses its own calibration and rated capacity. The dashboard title changes to APC 1500VA or APC 2200VA after detection. Unknown frames are rejected; no commands are sent to the UPS.
+
+### International UPS families (via optional NUT backend)
+
+| Manufacturer | UPS family / examples | NUT driver |
+|---|---|---|
+| APC | Back-UPS ES, RS, BR, BX and Pro | usbhid-ups, model dependent |
+| APC | Smart-UPS, Smart-UPS X | usbhid-ups / apcsmart |
+| CyberPower | USB UPS models | usbhid-ups, model dependent |
+| Eaton | USB UPS models | usbhid-ups, model dependent |
+| Tripp Lite | USB UPS models | usbhid-ups / tripplite_usb |
+| Powercom | USB UPS models | usbhid-ups / powercom, model dependent |
+| Dell, Belkin and other brands | Models listed by NUT | Model dependent |
+
+The NUT backend is implemented in version 0.3.0; these families are potential compatibility targets, not individually validated APC_Klipper models. A configured NUT server is required. Check the [NUT hardware compatibility list](https://networkupstools.org/stable-hcl.html) for the exact model and interface.
+
+### Roadmap
+
+- Validate the newly implemented 2200 VA profiles against physical hardware.
+- Validate the optional NUT backend with international UPS models and additional brands.
+- Validate telemetry against real hardware before marking a model as supported.
+
+References: [NUT microsol-apc documentation](https://networkupstools.org/docs/man/microsol-apc.html), [NUT protocol source](https://github.com/networkupstools/nut/blob/master/drivers/microsol-apc.h), [ApcCtrl](https://sourceforge.net/projects/apcctrl/).
+
+Community testing is welcome. Please open a GitHub issue with the exact UPS model, rated VA, USB VID/PID (from `lsusb`), operating system and relevant monitor logs. Remove credentials and serial numbers before posting. Do not run two serial monitors simultaneously.
+
+
 ## Screenshots
 
 The screenshots retain the original Brazilian Portuguese interface. The actual APC panel follows Mainsail's language (English or Brazilian Portuguese); unsupported languages fall back to English. Telegram uses the language selected during setup.
@@ -165,33 +208,6 @@ bash configure-backend.sh serial
 
 The selection persists across updates. Do not run NUT and the direct serial monitor against the same USB device simultaneously. APC_Klipper does not configure NUT drivers, issue shutdown commands or modify NUT settings. Missing measurements are displayed as unavailable; active power is not inferred from VA. The panel displays the manufacturer and nominal VA reported by NUT when available. The NUT load percentage follows the driver's definition. This backend awaits physical integration testing.
 
-## Compatibility and future expansion
-
-### UPS compatibility matrix
-
-| APC model | Rated capacity | Protocol ID | APC_Klipper status |
-|---|---:|---|---|
-| BZ1500PBI-BR | 1500 VA | 190 (0xBE) | Validated |
-| BZ1500-BR | 1500 VA | To confirm on hardware | Priority candidate — NUT reference |
-| BZ1500BI-BR | 1500 VA | To confirm | Candidate — ApcCtrl reference |
-| BZ2200I-BR | 2200 VA | 183 (0xB7), reference | Decoder implemented — hardware validation pending |
-| BZ2200BI-BR | 2200 VA | 191 (0xBF), reference | Decoder implemented — hardware validation pending |
-| BZ1200BI-BR | 1200 VA | To confirm | Candidate — USB models |
-| BZ1200-BR | 1200 VA | To confirm | Candidate — USB models |
-
-Only the BZ1500PBI-BR has been validated with APC_Klipper (USB serial 051d:c812). The 183 and 191 decoders are implemented from NUT reference coefficients, but have not been validated on physical hardware. Other candidates are not implemented. A matching USB identifier alone does not establish telemetry compatibility.
-
-The monitor automatically recognizes protocol IDs 183, 190 and 191 on USB serial 051d:c812. Each profile uses its own calibration and rated capacity. The dashboard title changes to APC 1500VA or APC 2200VA after detection. Unknown frames are rejected; no commands are sent to the UPS.
-
-### Roadmap
-
-- Validate the newly implemented 2200 VA profiles against physical hardware.
-- Validate the optional NUT backend with international UPS models and additional brands.
-- Validate telemetry against real hardware before marking a model as supported.
-
-References: [NUT microsol-apc documentation](https://networkupstools.org/docs/man/microsol-apc.html), [NUT protocol source](https://github.com/networkupstools/nut/blob/master/drivers/microsol-apc.h), [ApcCtrl](https://sourceforge.net/projects/apcctrl/).
-
-Community testing is welcome. Please open a GitHub issue with the exact UPS model, rated VA, USB VID/PID (from `lsusb`), operating system and relevant monitor logs. Remove credentials and serial numbers before posting. Do not run two serial monitors simultaneously.
 
 ## Limitations and safety
 
@@ -210,6 +226,49 @@ Independent community project; not affiliated with APC, Klipper, Mainsail or NUT
 # APC_Klipper — Português (Brasil)
 
 Monitoramento de nobreak via USB para impressoras Klipper que utilizam Mainsail, com alertas opcionais e consultas de status em tempo real pelo Telegram.
+
+## Compatibilidade de nobreaks
+
+### Matriz de compatibilidade de nobreaks
+
+| Modelo APC | Potência nominal | ID do protocolo | Situação no APC_Klipper |
+|---|---:|---|---|
+| BZ1500PBI-BR | 1500 VA | 190 (0xBE) | Validado |
+| BZ1500-BR | 1500 VA | A confirmar no hardware | Candidato prioritário — referência NUT |
+| BZ1500BI-BR | 1500 VA | A confirmar | Candidato — referência ApcCtrl |
+| BZ2200I-BR | 2200 VA | 183 (0xB7), referência | Decodificador implementado — validação física pendente |
+| BZ2200BI-BR | 2200 VA | 191 (0xBF), referência | Decodificador implementado — validação física pendente |
+| BZ1200BI-BR | 1200 VA | A confirmar | Candidato — modelos com USB |
+| BZ1200-BR | 1200 VA | A confirmar | Candidato — modelos com USB |
+
+Somente o BZ1500PBI-BR foi validado com o APC_Klipper (serial USB 051d:c812). Os decodificadores 183 e 191 foram implementados com os coeficientes de referência do NUT, mas ainda não foram validados em hardware físico. Os demais candidatos não foram implementados. O mesmo identificador USB não garante compatibilidade da telemetria.
+
+O monitor identifica automaticamente os protocolos 183, 190 e 191 na serial USB 051d:c812. Cada perfil utiliza sua calibração e potência nominal. O título do painel muda para APC 1500VA ou APC 2200VA após a detecção. Quadros desconhecidos são descartados; nenhum comando é enviado ao nobreak.
+
+### Linhas internacionais de nobreaks (via backend NUT opcional)
+
+| Fabricante | Linha / exemplos de nobreaks | Driver NUT |
+|---|---|---|
+| APC | Back-UPS ES, RS, BR, BX e Pro | usbhid-ups, conforme modelo |
+| APC | Smart-UPS, Smart-UPS X | usbhid-ups / apcsmart |
+| CyberPower | Modelos USB | usbhid-ups, conforme modelo |
+| Eaton | Modelos USB | usbhid-ups, conforme modelo |
+| Tripp Lite | Modelos USB | usbhid-ups / tripplite_usb |
+| Powercom | Modelos USB | usbhid-ups / powercom, conforme modelo |
+| Dell, Belkin e outras marcas | Modelos listados pelo NUT | Conforme modelo |
+
+O backend NUT foi implementado na versão 0.3.0; essas linhas são possibilidades de compatibilidade, não modelos individualmente validados no APC_Klipper. É necessário um servidor NUT configurado. Consulte a [lista de compatibilidade do NUT](https://networkupstools.org/stable-hcl.html) para verificar o modelo exato e a interface.
+
+### Plano de expansão
+
+- Validar os novos perfis de 2200 VA em hardware físico.
+- Validar o backend NUT opcional com modelos internacionais e outras marcas.
+- Validar a telemetria em hardware real antes de classificar um modelo como suportado.
+
+Referências: [Documentação do NUT microsol-apc](https://networkupstools.org/docs/man/microsol-apc.html), [Código-fonte do protocolo no NUT](https://github.com/networkupstools/nut/blob/master/drivers/microsol-apc.h), [ApcCtrl](https://sourceforge.net/projects/apcctrl/).
+
+Testes da comunidade são bem-vindos. Abra uma issue no GitHub com o modelo exato do nobreak, potência nominal em VA, VID/PID USB (obtido com `lsusb`), sistema operacional e logs relevantes do monitor. Remova credenciais e números de série antes de publicar. Não execute dois monitores seriais simultaneamente.
+
 
 ## Capturas de tela
 
@@ -376,33 +435,6 @@ bash configure-backend.sh serial
 
 A seleção permanece nas atualizações. Não execute o NUT e o monitor serial direto no mesmo dispositivo USB simultaneamente. O APC_Klipper não configura drivers NUT, não envia comandos de desligamento nem altera as configurações do NUT. Medições ausentes aparecem como indisponíveis; potência ativa não é inferida de VA. O painel exibe o fabricante e a potência nominal em VA informados pelo NUT, quando disponíveis. A porcentagem de utilização segue a definição do driver NUT. Este backend aguarda testes de integração física.
 
-## Compatibilidade e expansão futura
-
-### Matriz de compatibilidade de nobreaks
-
-| Modelo APC | Potência nominal | ID do protocolo | Situação no APC_Klipper |
-|---|---:|---|---|
-| BZ1500PBI-BR | 1500 VA | 190 (0xBE) | Validado |
-| BZ1500-BR | 1500 VA | A confirmar no hardware | Candidato prioritário — referência NUT |
-| BZ1500BI-BR | 1500 VA | A confirmar | Candidato — referência ApcCtrl |
-| BZ2200I-BR | 2200 VA | 183 (0xB7), referência | Decodificador implementado — validação física pendente |
-| BZ2200BI-BR | 2200 VA | 191 (0xBF), referência | Decodificador implementado — validação física pendente |
-| BZ1200BI-BR | 1200 VA | A confirmar | Candidato — modelos com USB |
-| BZ1200-BR | 1200 VA | A confirmar | Candidato — modelos com USB |
-
-Somente o BZ1500PBI-BR foi validado com o APC_Klipper (serial USB 051d:c812). Os decodificadores 183 e 191 foram implementados com os coeficientes de referência do NUT, mas ainda não foram validados em hardware físico. Os demais candidatos não foram implementados. O mesmo identificador USB não garante compatibilidade da telemetria.
-
-O monitor identifica automaticamente os protocolos 183, 190 e 191 na serial USB 051d:c812. Cada perfil utiliza sua calibração e potência nominal. O título do painel muda para APC 1500VA ou APC 2200VA após a detecção. Quadros desconhecidos são descartados; nenhum comando é enviado ao nobreak.
-
-### Plano de expansão
-
-- Validar os novos perfis de 2200 VA em hardware físico.
-- Validar o backend NUT opcional com modelos internacionais e outras marcas.
-- Validar a telemetria em hardware real antes de classificar um modelo como suportado.
-
-Referências: [Documentação do NUT microsol-apc](https://networkupstools.org/docs/man/microsol-apc.html), [Código-fonte do protocolo no NUT](https://github.com/networkupstools/nut/blob/master/drivers/microsol-apc.h), [ApcCtrl](https://sourceforge.net/projects/apcctrl/).
-
-Testes da comunidade são bem-vindos. Abra uma issue no GitHub com o modelo exato do nobreak, potência nominal em VA, VID/PID USB (obtido com `lsusb`), sistema operacional e logs relevantes do monitor. Remova credenciais e números de série antes de publicar. Não execute dois monitores seriais simultaneamente.
 
 ## Limitações e segurança
 
