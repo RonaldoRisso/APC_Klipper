@@ -55,7 +55,7 @@ gcode:
 4. Enable the group in the dashboard layout for each desired screen size.
 5. Refresh the browser (Ctrl+F5).
 
-![Macro group configuration example](macro-group.png)
+![Macro group configuration example](macro-group_.png)
 
 *Use the group name **APC_UPS** and macro **APC_KLIPPER** when configuring the project.*
 
@@ -216,7 +216,7 @@ gcode:
 4. Habilite o grupo no layout do dashboard para cada tamanho de tela desejado.
 5. Atualize o navegador (Ctrl+F5).
 
-![Exemplo de configuração do grupo de macros](macro-group.png)
+![Exemplo de configuração do grupo de macros](macro-group_.png)
 
 *Ao configurar o projeto, utilize o grupo **APC_UPS** e a macro **APC_KLIPPER**.*
 
