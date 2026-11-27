@@ -30,6 +30,7 @@ if ! id apc-klipper >/dev/null 2>&1; then
 fi
 sudo install -d -m 0755 /opt/apc-klipper/web /etc/nginx/snippets
 sudo install -m 0644 monitor.py telegram_notify.py /opt/apc-klipper/
+sudo install -m 0755 configure-backend.sh /opt/apc-klipper/
 sudo install -m 0644 web/panel.js /opt/apc-klipper/web/
 sudo install -m 0644 systemd/*.service /etc/systemd/system/
 sudo install -d -m 0750 -o root -g apc-klipper /etc/apc-klipper
