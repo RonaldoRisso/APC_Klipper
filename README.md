@@ -8,6 +8,8 @@ USB UPS monitoring for Klipper printers using Mainsail, with optional Telegram a
 
 ## Screenshots
 
+The screenshots retain the original Brazilian Portuguese interface. The actual APC panel follows Mainsail's language (English or Brazilian Portuguese); unsupported languages fall back to English. Telegram uses the language selected during setup.
+
 ![Mainsail dashboard with APC UPS telemetry](dashboard.png)
 
 *Mainsail dashboard with the APC panel and optional PW OFF shortcut enabled.*
@@ -34,6 +36,8 @@ cd APC_Klipper
 bash install.sh
 ```
 
+At the first prompt, select `en` for English (default) or `pt` for Brazilian Portuguese. This also sets the initial Telegram language. Existing Telegram settings are preserved on updates.
+
 Default Nginx site: /etc/nginx/sites-available/mainsail. For a nonstandard deployment, use MAINSAIL_NGINX_SITE=/absolute/path bash install.sh and the same environment variable for subsequent update and removal. Only a single server block is supported.
 
 ## First-use configuration (required for dashboard)
@@ -57,6 +61,8 @@ gcode:
 
 *Use the group name **APC_UPS** and macro **APC_KLIPPER** when configuring the project.*
 
+The APC panel detects Mainsail's configured language when available. To override it in the current browser, enter `localStorage.setItem('apc-klipper.language','en'); location.reload()` in the browser console (use `pt` for Portuguese). Remove the key to restore automatic detection.
+
 The telemetry is embedded inside this group's native card. Drag the group in the layout settings to move the UPS panel. If the group is hidden, the panel is hidden too; monitoring and Telegram continue.
 
 ## First-use Telegram configuration (optional)
@@ -75,7 +81,7 @@ cd ~/APC_Klipper
 bash configure-telegram.sh
 ```
 
-Credentials are stored locally at /etc/apc-klipper/telegram.json with restricted permissions. They are not committed to Git. Do not publish your token. Send /status or tap the persistent Consultar status button. Responses are restricted to the configured chat. No inbound port forwarding is required. Internet loss can delay or lose notifications; the queue is bounded and held in RAM.
+Credentials are stored locally at /etc/apc-klipper/telegram.json with restricted permissions. They are not committed to Git. Do not publish your token. Send /status or tap the persistent Check status / Consultar status button. To change the bot language, run `bash configure-telegram.sh` again and select your preferred language. Responses are restricted to the configured chat. No inbound port forwarding is required. Internet loss can delay or lose notifications; the queue is bounded and held in RAM.
 
 ## Optional PW OFF shortcut (advanced)
 
@@ -145,6 +151,8 @@ Monitoramento de nobreak via USB para impressoras Klipper que utilizam Mainsail,
 
 ## Capturas de tela
 
+As imagens foram mantidas no português brasileiro original. O painel APC acompanha o idioma do Mainsail (inglês ou português brasileiro); idiomas não suportados utilizam inglês. O Telegram utiliza o idioma escolhido na configuração.
+
 ![Dashboard do Mainsail com telemetria APC](dashboard.png)
 
 *Dashboard do Mainsail com o painel APC e o atalho opcional PW OFF habilitado.*
@@ -171,6 +179,8 @@ cd APC_Klipper
 bash install.sh
 ```
 
+Na primeira pergunta, escolha `en` para inglês (padrão) ou `pt` para português brasileiro. Isso também define o idioma inicial do Telegram. As configurações existentes do Telegram são preservadas nas atualizações.
+
 Arquivo de configuração padrão do site Nginx: /etc/nginx/sites-available/mainsail. Para uma instalação não padronizada, utilize MAINSAIL_NGINX_SITE=/caminho/absoluto bash install.sh e a mesma variável de ambiente nas futuras atualizações e remoções. Apenas um bloco server é suportado.
 
 ## Configuração no primeiro uso (obrigatória para o painel)
@@ -194,6 +204,8 @@ gcode:
 
 *Ao configurar o projeto, utilize o grupo **APC_UPS** e a macro **APC_KLIPPER**.*
 
+O painel APC detecta o idioma configurado no Mainsail quando disponível. Para forçar um idioma no navegador atual, execute `localStorage.setItem('apc-klipper.language','pt'); location.reload()` no console (use `en` para inglês). Remova a chave para restaurar a detecção automática.
+
 A telemetria será inserida dentro do quadro nativo desse grupo. Arraste o grupo nas configurações de layout para movimentar o painel do nobreak. Se o grupo estiver oculto, o painel também ficará oculto; o monitoramento e o Telegram continuarão funcionando.
 
 ## Configuração do Telegram no primeiro uso (opcional)
@@ -212,7 +224,7 @@ cd ~/APC_Klipper
 bash configure-telegram.sh
 ```
 
-As credenciais são armazenadas localmente em /etc/apc-klipper/telegram.json, com permissões restritas. Não são incluídas no Git. Não publique seu token. Envie /status ou pressione o botão permanente Consultar status. As respostas são restritas ao chat configurado. Não é necessário redirecionar portas de entrada no roteador. A perda de internet pode atrasar ou impedir notificações; a fila é limitada e mantida na memória RAM.
+As credenciais são armazenadas localmente em /etc/apc-klipper/telegram.json, com permissões restritas. Não são incluídas no Git. Não publique seu token. Envie /status ou pressione o botão permanente Consultar status / Check status. Para mudar o idioma do bot, execute `bash configure-telegram.sh` novamente e escolha o idioma desejado. As respostas são restritas ao chat configurado. Não é necessário redirecionar portas de entrada no roteador. A perda de internet pode atrasar ou impedir notificações; a fila é limitada e mantida na memória RAM.
 
 ## Atalho PW OFF opcional (avançado)
 
