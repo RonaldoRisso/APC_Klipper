@@ -143,6 +143,28 @@ bash uninstall.sh
 
 Remove the APC_UPS macro group and APC_KLIPPER macro manually if no longer needed. Telegram credentials remain locally; optionally remove /etc/apc-klipper after uninstalling. Refresh Mainsail.
 
+## International UPS support via NUT (optional)
+
+APC_Klipper can now read an existing [Network UPS Tools (NUT)](https://networkupstools.org/) server using the read-only `upsc` client. This enables potential compatibility with APC Back-UPS and Smart-UPS, CyberPower, Eaton, Tripp Lite and other models supported by NUT. Check the [NUT hardware compatibility list](https://networkupstools.org/stable-hcl.html) for the exact model and driver. NUT compatibility does not mean that APC_Klipper has been physically tested with that model.
+
+Configure the NUT server and appropriate UPS driver separately. The following commands assume that the NUT server is already operational and the UPS is named `ups`:
+
+```bash
+sudo apt-get install nut-client
+upsc -l localhost
+upsc ups@localhost
+cd ~/APC_Klipper
+bash configure-backend.sh nut ups@localhost
+```
+
+Replace `ups@localhost` with the actual UPS name and server. The default backend remains the original Brazilian APC serial monitor. To return to it:
+
+```bash
+bash configure-backend.sh serial
+```
+
+The selection persists across updates. Do not run NUT and the direct serial monitor against the same USB device simultaneously. APC_Klipper does not configure NUT drivers, issue shutdown commands or modify NUT settings. Missing measurements are displayed as unavailable; active power is not inferred from VA. The panel displays the manufacturer and nominal VA reported by NUT when available. The NUT load percentage follows the driver's definition. This backend awaits physical integration testing.
+
 ## Compatibility and future expansion
 
 ### UPS compatibility matrix
@@ -164,7 +186,7 @@ The monitor automatically recognizes protocol IDs 183, 190 and 191 on USB serial
 ### Roadmap
 
 - Validate the newly implemented 2200 VA profiles against physical hardware.
-- Investigate other APC Back-UPS BX/ES/RS and Smart-UPS models through NUT's usbhid-ups or apcsmart drivers, and Microsol Solis through the solis driver. These may require a separate backend.
+- Validate the optional NUT backend with international UPS models and additional brands.
 - Validate telemetry against real hardware before marking a model as supported.
 
 References: [NUT microsol-apc documentation](https://networkupstools.org/docs/man/microsol-apc.html), [NUT protocol source](https://github.com/networkupstools/nut/blob/master/drivers/microsol-apc.h), [ApcCtrl](https://sourceforge.net/projects/apcctrl/).
@@ -332,6 +354,28 @@ bash uninstall.sh
 
 Remova manualmente o grupo de macros APC_UPS e a macro APC_KLIPPER se não forem mais necessários. As credenciais do Telegram permanecem localmente; opcionalmente, remova /etc/apc-klipper após a desinstalação. Atualize o Mainsail.
 
+## Suporte internacional via NUT (opcional)
+
+O APC_Klipper agora pode consultar um servidor [Network UPS Tools (NUT)](https://networkupstools.org/) existente por meio do cliente `upsc`, somente para leitura. Isso permite compatibilidade potencial com APC Back-UPS e Smart-UPS, CyberPower, Eaton, Tripp Lite e outros modelos suportados pelo NUT. Consulte a [lista de compatibilidade do NUT](https://networkupstools.org/stable-hcl.html) para verificar o modelo exato e o driver. Compatibilidade com NUT não significa que o equipamento tenha sido testado fisicamente com o APC_Klipper.
+
+Configure separadamente o servidor NUT e o driver adequado. Os comandos abaixo pressupõem um servidor NUT funcionando e um nobreak chamado `ups`:
+
+```bash
+sudo apt-get install nut-client
+upsc -l localhost
+upsc ups@localhost
+cd ~/APC_Klipper
+bash configure-backend.sh nut ups@localhost
+```
+
+Substitua `ups@localhost` pelo nome e servidor reais do nobreak. O backend padrão continua sendo o monitor serial APC brasileiro original. Para retornar a ele:
+
+```bash
+bash configure-backend.sh serial
+```
+
+A seleção permanece nas atualizações. Não execute o NUT e o monitor serial direto no mesmo dispositivo USB simultaneamente. O APC_Klipper não configura drivers NUT, não envia comandos de desligamento nem altera as configurações do NUT. Medições ausentes aparecem como indisponíveis; potência ativa não é inferida de VA. O painel exibe o fabricante e a potência nominal em VA informados pelo NUT, quando disponíveis. A porcentagem de utilização segue a definição do driver NUT. Este backend aguarda testes de integração física.
+
 ## Compatibilidade e expansão futura
 
 ### Matriz de compatibilidade de nobreaks
@@ -353,7 +397,7 @@ O monitor identifica automaticamente os protocolos 183, 190 e 191 na serial USB 
 ### Plano de expansão
 
 - Validar os novos perfis de 2200 VA em hardware físico.
-- Investigar outras linhas APC Back-UPS BX/ES/RS e Smart-UPS por meio dos drivers usbhid-ups ou apcsmart do NUT, além da linha Microsol Solis pelo driver solis. Esses equipamentos podem exigir um backend separado.
+- Validar o backend NUT opcional com modelos internacionais e outras marcas.
 - Validar a telemetria em hardware real antes de classificar um modelo como suportado.
 
 Referências: [Documentação do NUT microsol-apc](https://networkupstools.org/docs/man/microsol-apc.html), [Código-fonte do protocolo no NUT](https://github.com/networkupstools/nut/blob/master/drivers/microsol-apc.h), [ApcCtrl](https://sourceforge.net/projects/apcctrl/).
