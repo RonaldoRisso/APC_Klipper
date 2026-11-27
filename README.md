@@ -18,7 +18,7 @@ The screenshots retain the original Brazilian Portuguese interface. The actual A
 
 ## Features
 
-- Read-only USB UPS telemetry: mains/battery status, input and output voltage, estimated active power, battery voltage, estimated battery charge, and apparent load (VA / 1500 VA).
+- Read-only USB UPS telemetry: mains/battery status, input and output voltage, estimated active power, battery voltage, estimated battery charge, and apparent load (VA / rated capacity).
 - Repositionable Mainsail dashboard panel with native collapse and layout controls.
 - Optional Telegram notifications for power loss/restoration, USB communication loss/restoration, and estimated battery thresholds (30% and 15%).
 - Telegram /status and persistent status-query button.
@@ -152,18 +152,18 @@ Remove the APC_UPS macro group and APC_KLIPPER macro manually if no longer neede
 | BZ1500PBI-BR | 1500 VA | 190 (0xBE) | Validated |
 | BZ1500-BR | 1500 VA | To confirm on hardware | Priority candidate — NUT reference |
 | BZ1500BI-BR | 1500 VA | To confirm | Candidate — ApcCtrl reference |
-| BZ2200I-BR | 2200 VA | 183 (0xB7), reference | Priority candidate — not implemented |
-| BZ2200BI-BR | 2200 VA | 191 (0xBF), reference | Priority candidate — not implemented |
+| BZ2200I-BR | 2200 VA | 183 (0xB7), reference | Decoder implemented — hardware validation pending |
+| BZ2200BI-BR | 2200 VA | 191 (0xBF), reference | Decoder implemented — hardware validation pending |
 | BZ1200BI-BR | 1200 VA | To confirm | Candidate — USB models |
 | BZ1200-BR | 1200 VA | To confirm | Candidate — USB models |
 
-Only the BZ1500PBI-BR has been validated with APC_Klipper (USB serial 051d:c812). Candidates are not currently supported or guaranteed to work. A matching USB identifier alone does not establish telemetry compatibility.
+Only the BZ1500PBI-BR has been validated with APC_Klipper (USB serial 051d:c812). The 183 and 191 decoders are implemented from NUT reference coefficients, but have not been validated on physical hardware. Other candidates are not implemented. A matching USB identifier alone does not establish telemetry compatibility.
+
+The monitor automatically recognizes protocol IDs 183, 190 and 191 on USB serial 051d:c812. Each profile uses its own calibration and rated capacity. The dashboard title changes to APC 1500VA or APC 2200VA after detection. Unknown frames are rejected; no commands are sent to the UPS.
 
 ### Roadmap
 
-- Prioritize the two 2200 VA models using model-specific decoding formulas from NUT.
-- Detect the protocol model automatically and apply its own voltage, current, power and battery conversion coefficients.
-- Use the detected rated capacity for load calculations and the dashboard title.
+- Validate the newly implemented 2200 VA profiles against physical hardware.
 - Investigate other APC Back-UPS BX/ES/RS and Smart-UPS models through NUT's usbhid-ups or apcsmart drivers, and Microsol Solis through the solis driver. These may require a separate backend.
 - Validate telemetry against real hardware before marking a model as supported.
 
@@ -203,7 +203,7 @@ As imagens foram mantidas no português brasileiro original. O painel APC acompa
 
 ## Funcionalidades
 
-- Telemetria USB do nobreak somente para leitura: estado rede/bateria, tensão de entrada e saída, potência ativa estimada, tensão da bateria, carga estimada da bateria e utilização em potência aparente (VA / 1500 VA).
+- Telemetria USB do nobreak somente para leitura: estado rede/bateria, tensão de entrada e saída, potência ativa estimada, tensão da bateria, carga estimada da bateria e utilização em potência aparente (VA / potência nominal).
 - Painel reposicionável no dashboard do Mainsail, com controles nativos de layout e recolhimento.
 - Notificações opcionais pelo Telegram: queda e retorno da energia, perda e retorno da comunicação USB e limites estimados de bateria (30% e 15%).
 - Comando /status e botão permanente de consulta pelo Telegram.
@@ -341,18 +341,18 @@ Remova manualmente o grupo de macros APC_UPS e a macro APC_KLIPPER se não forem
 | BZ1500PBI-BR | 1500 VA | 190 (0xBE) | Validado |
 | BZ1500-BR | 1500 VA | A confirmar no hardware | Candidato prioritário — referência NUT |
 | BZ1500BI-BR | 1500 VA | A confirmar | Candidato — referência ApcCtrl |
-| BZ2200I-BR | 2200 VA | 183 (0xB7), referência | Candidato prioritário — não implementado |
-| BZ2200BI-BR | 2200 VA | 191 (0xBF), referência | Candidato prioritário — não implementado |
+| BZ2200I-BR | 2200 VA | 183 (0xB7), referência | Decodificador implementado — validação física pendente |
+| BZ2200BI-BR | 2200 VA | 191 (0xBF), referência | Decodificador implementado — validação física pendente |
 | BZ1200BI-BR | 1200 VA | A confirmar | Candidato — modelos com USB |
 | BZ1200-BR | 1200 VA | A confirmar | Candidato — modelos com USB |
 
-Somente o BZ1500PBI-BR foi validado com o APC_Klipper (serial USB 051d:c812). Os candidatos ainda não são suportados nem têm funcionamento garantido. O mesmo identificador USB não garante compatibilidade da telemetria.
+Somente o BZ1500PBI-BR foi validado com o APC_Klipper (serial USB 051d:c812). Os decodificadores 183 e 191 foram implementados com os coeficientes de referência do NUT, mas ainda não foram validados em hardware físico. Os demais candidatos não foram implementados. O mesmo identificador USB não garante compatibilidade da telemetria.
+
+O monitor identifica automaticamente os protocolos 183, 190 e 191 na serial USB 051d:c812. Cada perfil utiliza sua calibração e potência nominal. O título do painel muda para APC 1500VA ou APC 2200VA após a detecção. Quadros desconhecidos são descartados; nenhum comando é enviado ao nobreak.
 
 ### Plano de expansão
 
-- Priorizar os dois modelos de 2200 VA utilizando as fórmulas de decodificação específicas de cada modelo disponíveis no NUT.
-- Detectar automaticamente o modelo do protocolo e aplicar seus coeficientes de conversão de tensão, corrente, potência e bateria.
-- Utilizar a potência nominal detectada para calcular a utilização e atualizar o título do painel.
+- Validar os novos perfis de 2200 VA em hardware físico.
 - Investigar outras linhas APC Back-UPS BX/ES/RS e Smart-UPS por meio dos drivers usbhid-ups ou apcsmart do NUT, além da linha Microsol Solis pelo driver solis. Esses equipamentos podem exigir um backend separado.
 - Validar a telemetria em hardware real antes de classificar um modelo como suportado.
 
