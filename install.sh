@@ -1,17 +1,25 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
-if [[ $EUID == 0 ]]; then echo "Execute como usuario normal (sudo sera solicitado)."; exit 1; fi
+if [[ $EUID == 0 ]]; then echo "Run as a regular user / Execute como usuário normal."; exit 1; fi
+APC_LANGUAGE="${APC_LANGUAGE:-}"
+if [[ -z "$APC_LANGUAGE" ]]; then
+    read -r -p "Language / Idioma [en/pt, default en]: " APC_LANGUAGE
+    APC_LANGUAGE="${APC_LANGUAGE:-en}"
+fi
+case "$APC_LANGUAGE" in en|pt) ;; *) echo "Invalid language / Idioma inválido"; exit 1;; esac
+export APC_LANGUAGE
+msg() { if [[ "$APC_LANGUAGE" == pt ]]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }
 SITE="${MAINSAIL_NGINX_SITE:-/etc/nginx/sites-available/mainsail}"
 INC=/etc/nginx/snippets/apc-klipper.conf
 MARK='    include /etc/nginx/snippets/apc-klipper.conf; # APC_KLIPPER'
-[[ -f "$SITE" ]] || { echo "Mainsail nginx site not found"; exit 1; }
+[[ -f "$SITE" ]] || { echo "$(msg "Mainsail nginx site not found" "Configuração Nginx do Mainsail não encontrada")"; exit 1; }
 NGINX_BUILD=$(sudo nginx -V 2>&1)
-[[ "$NGINX_BUILD" == *--with-http_sub_module* ]] || { echo "Nginx sem sub_filter"; exit 1; }
+[[ "$NGINX_BUILD" == *--with-http_sub_module* ]] || { echo "$(msg "Nginx lacks sub_filter" "Nginx sem sub_filter")"; exit 1; }
 sudo nginx -t
 sudo -v
 if systemctl cat apc-voron.service >/dev/null 2>&1 || systemctl is-active --quiet apc-monitor.service; then
-    echo "Another APC monitor is installed/running. Remove or stop it manually before installing APC_Klipper."
+    echo "$(msg "Another APC monitor is installed/running. Remove or stop it manually before installing APC_Klipper." "Outro monitor APC está instalado ou ativo. Remova ou pare manualmente antes de instalar o APC_Klipper.")"
     exit 1
 fi
 if ! /usr/bin/python3 -c 'import serial' 2>/dev/null; then
@@ -56,8 +64,8 @@ if sudo test -f /etc/apc-klipper/telegram.json; then
     sudo systemctl enable apc-klipper-telegram.service
     sudo systemctl restart apc-klipper-telegram.service
 else
-    read -r -p "Configurar Telegram agora? [s/N] " answer
+    read -r -p "$(msg "Configure Telegram now? [y/N] " "Configurar Telegram agora? [s/N] ")" answer
     if [[ "$answer" =~ ^[sSyY]$ ]]; then bash ./configure-telegram.sh; fi
 fi
-echo "APC Klipper instalado. Atualize o navegador do Mainsail (Ctrl+F5)."
-echo "Telemetria: http://IP-DA-IMPRESSORA/apc-klipper/status.json"
+echo "$(msg "APC Klipper installed. Refresh Mainsail (Ctrl+F5)." "APC Klipper instalado. Atualize o navegador do Mainsail (Ctrl+F5).")"
+echo "$(msg "Telemetry: http://PRINTER-IP/apc-klipper/status.json" "Telemetria: http://IP-DA-IMPRESSORA/apc-klipper/status.json")"
