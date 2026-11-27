@@ -42,12 +42,12 @@ def status_message():
     icon='🟢' if state=='REDE' else '🟠'
     return '\n'.join([
         tr('📊 Status do APC Klipper'), '', f'{icon} '+tr('Estado:')+' '+state_label(state),
-        '🔌 Entrada: '+fmt(d,'vin',1,'V'),
-        '⚡ Saída: '+fmt(d,'vout',1,'V'),
-        '💡 Potência: '+fmt(d,'watts',1,'W'),
-        '🔋 Bateria: '+fmt(d,'vbat',2,'V'), '',
-        'Carga: '+fmt(d,'charge',0,'%'),bar(d,'charge'),
-        'Utilização: '+fmt(d,'load',1,'%'),bar(d,'load'), '',
+        tr('🔌 Entrada:')+' '+fmt(d,'vin',1,'V'),
+        tr('⚡ Saída:')+' '+fmt(d,'vout',1,'V'),
+        tr('💡 Potência:')+' '+fmt(d,'watts',1,'W'),
+        tr('🔋 Bateria:')+' '+fmt(d,'vbat',2,'V'), '',
+        tr('Carga:')+' '+fmt(d,'charge',0,'%'),bar(d,'charge'),
+        tr('Utilização:')+' '+fmt(d,'load',1,'%'),bar(d,'load'), '',
         tr('Potência e carga estimadas.')])
 def detail(d):
     return ('\n'+tr('Bateria: {}% | {} V')+'\n'+tr('Potência: {} W | Uso: {}%')).format(d.get('charge','—'),d.get('vbat','—'),d.get('watts','—'),d.get('load','—'))
