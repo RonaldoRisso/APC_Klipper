@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Formulas adapted from NUT microsol-apc (Silvino B. Magalhaes,
 # Roberto Panerai Velloso, Ygor A. S. Regados).
-import json, math, os, time
+import json, math, os, time, subprocess, re
 from pathlib import Path
 import serial
 STATUS=Path('/run/apc-klipper/status.json')
@@ -102,7 +102,7 @@ def publish(data):
     tmp=STATUS.with_suffix('.tmp')
     tmp.write_text(json.dumps(data,allow_nan=False))
     os.replace(tmp,STATUS)
-def main():
+def serial_loop():
     while True:
         try:
             with serial.Serial(find_port(),9600,timeout=1,exclusive=True) as s:
@@ -118,4 +118,64 @@ def main():
         except (OSError,RuntimeError,serial.SerialException) as e:
             publish({'status':'OFFLINE'})
             print(str(e),flush=True); time.sleep(5)
+# Optional NUT backend: upsc only, no upscmd/upsrw or USB access.
+CONFIG=Path('/etc/apc-klipper/backend.json')
+def nut_values(text):
+    return dict(line.split(': ',1) for line in text.splitlines() if ': ' in line)
+
+def decode_nut(v):
+    flags=set(v.get('ups.status','').split())
+    if 'OB' in flags: status='BATERIA'
+    elif 'OL' in flags: status='REDE'
+    else: return {'status':'OFFLINE'}
+    def number(*keys):
+        for key in keys:
+            try:
+                n=float(v[key])
+                if math.isfinite(n) and n>=0: return n
+            except (KeyError,ValueError,TypeError): pass
+        return None
+    capacity=number('ups.power.nominal')
+    watts=number('ups.realpower')
+    va=number('ups.power')
+    load=number('ups.load')
+    if load is None and va is not None and capacity:
+        load=100*va/capacity
+    charge=number('battery.charge')
+    return dict(status=status,backend='nut',
+                manufacturer=v.get('ups.mfr') or v.get('device.mfr') or 'UPS',
+                model=v.get('ups.model') or v.get('device.model') or '',
+                nominal_va=capacity if capacity else None,
+                vin=number('input.voltage'),vout=number('output.voltage'),
+                vbat=number('battery.voltage'),watts=watts,va=va,
+                current=number('output.current'),load=load,
+                charge=min(100,charge) if charge is not None else None)
+
+def nut_target(cfg):
+    target=cfg.get('ups','')
+    if not isinstance(target,str) or not re.fullmatch(r'[A-Za-z0-9_.-]+(?:@[A-Za-z0-9_.-]+(?::[0-9]{1,5})?)?',target) or target.startswith('-'):
+        raise RuntimeError('Invalid NUT UPS name; use name@localhost')
+    return target
+
+def nut_loop(cfg):
+    target=nut_target(cfg)
+    while True:
+        try:
+            result=subprocess.run(['/usr/bin/upsc',target],capture_output=True,text=True,timeout=4,check=True)
+            publish(decode_nut(nut_values(result.stdout)))
+        except (OSError,subprocess.SubprocessError,ValueError) as exc:
+            publish({'status':'OFFLINE'})
+            print('NUT query failed: '+str(exc),flush=True)
+        time.sleep(2)
+
+def main():
+    cfg=json.loads(CONFIG.read_text()) if CONFIG.exists() else {'backend':'serial'}
+    backend=cfg.get('backend','serial')
+    if backend=='nut':
+        nut_loop(cfg)
+    elif backend=='serial':
+        serial_loop()
+    else:
+        raise RuntimeError('Unknown backend')
+
 if __name__=='__main__': main()
