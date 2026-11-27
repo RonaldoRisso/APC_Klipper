@@ -23,8 +23,8 @@ style.textContent=`
 `;
 document.head.appendChild(style);
 let activeBody=null,activeTitle=null;
-let lastCapacity=null;
-function syncTitle(){if(activeTitle)activeTitle.style.setProperty('--apc-ups-title',JSON.stringify(lastCapacity ? `APC ${lastCapacity}VA` : 'APC UPS'));}
+let lastCapacity=null,lastManufacturer='APC';
+function syncTitle(){if(activeTitle)activeTitle.style.setProperty('--apc-ups-title',JSON.stringify(lastCapacity ? `${lastManufacturer} ${lastCapacity}VA` : `${lastManufacturer} UPS`));}
 function clear(){
     if(activeBody)activeBody.classList.remove('apc-klipper-native-body');
     if(activeTitle){activeTitle.classList.remove('apc-klipper-native-title');activeTitle.style.removeProperty('--apc-ups-title');}
@@ -95,6 +95,6 @@ const observer=new MutationObserver(refresh);
 observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['d','disabled','aria-disabled']});
 setInterval(refresh,1000);
 const el=id=>root.getElementById(id);
-function render(d){if(!d||!['REDE','BATERIA'].includes(d.status)||Math.abs(Date.now()/1000-d.timestamp)>10)d={status:'OFFLINE'};if([1500,2200].includes(d.nominal_va))lastCapacity=d.nominal_va;syncTitle();lastStatus=d.status;state.textContent=t[d.status];state.style.color=d.status==='REDE'?'#81c784':d.status==='BATERIA'?'#ffb74d':'#aaa';for(const [k,n,u] of [['vin',1,'V'],['vout',1,'V'],['watts',1,'W'],['vbat',2,'V'],['charge',0,'%'],['load',1,'%']])el(k).textContent=typeof d[k]==='number'?d[k].toFixed(n).replace('.',lang==='pt'?',':'.')+' '+u:'—';for(const [i,k] of [['chargebar','charge'],['usagebar','load']])el(i).style.width=Math.max(0,Math.min(100,d[k]||0))+'%';}
+function render(d){if(!d||!['REDE','BATERIA'].includes(d.status)||!Number.isFinite(d.timestamp)||Math.abs(Date.now()/1000-d.timestamp)>10)d={status:'OFFLINE'};if(d.status!=='OFFLINE'){lastCapacity=Number.isFinite(d.nominal_va)&&d.nominal_va>0?Math.round(d.nominal_va):null;lastManufacturer=d.backend==='nut'?String(d.manufacturer||'UPS').slice(0,32):'APC';}syncTitle();lastStatus=d.status;state.textContent=t[d.status];state.style.color=d.status==='REDE'?'#81c784':d.status==='BATERIA'?'#ffb74d':'#aaa';for(const [k,n,u] of [['vin',1,'V'],['vout',1,'V'],['watts',1,'W'],['vbat',2,'V'],['charge',0,'%'],['load',1,'%']])el(k).textContent=typeof d[k]==='number'?d[k].toFixed(n).replace('.',lang==='pt'?',':'.')+' '+u:'—';for(const [i,k] of [['chargebar','charge'],['usagebar','load']])el(i).style.width=Math.max(0,Math.min(100,d[k]||0))+'%';}
 async function poll(){const c=new AbortController(),t=setTimeout(()=>c.abort(),3000);try{const r=await fetch('/apc-klipper/status.json',{cache:'no-store',signal:c.signal});if(!r.ok)throw Error();render(await r.json());}catch{render(null);}finally{clearTimeout(t);setTimeout(poll,1000);}}poll();
 })();
