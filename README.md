@@ -10,14 +10,6 @@ USB UPS monitoring for Klipper printers using Mainsail, with optional Telegram a
 
 The screenshots retain the original Brazilian Portuguese interface. The actual APC panel follows Mainsail's language (English or Brazilian Portuguese); unsupported languages fall back to English. Telegram uses the language selected during setup.
 
-![Mainsail dashboard with APC UPS telemetry](dashboard.png)
-
-*Mainsail dashboard with the APC panel and optional PW OFF shortcut enabled.*
-
-![APC telemetry panel](apc-panel.png)
-
-*Detailed panel with the optional PW OFF shortcut enabled.*
-
 ![APC panel in Brazilian Portuguese and English](panel-pt-en.png)
 
 *Illustrative comparison of the two supported interface languages.*
@@ -160,14 +152,6 @@ Monitoramento de nobreak via USB para impressoras Klipper que utilizam Mainsail,
 ## Capturas de tela
 
 As imagens foram mantidas no português brasileiro original. O painel APC acompanha o idioma do Mainsail (inglês ou português brasileiro); idiomas não suportados utilizam inglês. O Telegram utiliza o idioma escolhido na configuração.
-
-![Dashboard do Mainsail com telemetria APC](dashboard.png)
-
-*Dashboard do Mainsail com o painel APC e o atalho opcional PW OFF habilitado.*
-
-![Detalhe do painel APC](apc-panel.png)
-
-*Painel com o atalho opcional PW OFF habilitado.*
 
 ![Painel APC em português brasileiro e inglês](panel-pt-en.png)
 
